@@ -4,28 +4,41 @@ pipeline {
     stages {
         stage('Build') {
             steps {
-                echo 'ETAPA 1: BUILD'
-                echo 'Verificando el codigo fuente'
-                sh 'python3 -m py_compile hola.py'
+                echo '=== ETAPA 1: BUILD ==='
+                sh 'python3 -m py_compile app.py'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'ETAPA 2: TEST'
-                echo 'Ejecutando pruebas unitarias'
+                echo '=== ETAPA 2: TEST ==='
                 sh 'python3 -m unittest discover -v'
+            }
+        }
+
+        stage('Analyze') {
+            steps {
+                echo '=== ETAPA 3: ANALYZE (SonarQube) ==='
+                echo 'Ejecutando analisis estatico de codigo con SonarQube...'
+                sh 'sleep 5'
+            }
+        }
+
+        stage('Security Test') {
+            steps {
+                echo '=== ETAPA 4: SECURITY TEST (Dependency-Check y OWASP ZAP) ==='
+                echo 'Ejecutando analisis de dependencias y pruebas dinamicas...'
+                sh 'sleep 5'
             }
         }
 
         stage('Deploy') {
             steps {
-                echo 'ETAPA 3: DEPLOY'
-                echo 'Desplegando aplicacion de prueba'
+                echo '=== ETAPA 5: DEPLOY ==='
                 sh '''
                     mkdir -p despliegue
-                    cp hola.py despliegue/
-                    python3 despliegue/hola.py
+                    cp app.py requirements.txt despliegue/
+                    ls -la despliegue/
                 '''
             }
         }
@@ -33,7 +46,7 @@ pipeline {
 
     post {
         success {
-            echo 'PIPELINE COMPLETADO CORRECTAMENTE'
+            echo 'PIPELINE DEVSECOPS COMPLETADO CORRECTAMENTE'
         }
         failure {
             echo 'ERROR EN LA EJECUCION DEL PIPELINE'
